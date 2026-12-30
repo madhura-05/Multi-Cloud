@@ -1,0 +1,4 @@
+ResourceGroupName,Location,Owner,Environment
+madhura-dev-rg,centralindia,madhura,development
+madhura-prod-rg,centralindia,madhura,production
+madhura-test-rg,centralindia,madhura,testing
