@@ -172,3 +172,186 @@ Managing and creating cloud infrastructure using code or configuration files ins
 ### Why Use IaC?
     -We can create a Resource Group manually, but Infrastructure as Code helps us create the same infrastructure repeatedly, consistently, and automatically.
 
+
+#### Automating Azure Resource Group Creation Using PowerShell Script
+
+## 1. What is Automation?
+Automation means performing tasks automatically using scripts instead of doing them manually.
+In Azure, we can use PowerShell scripts and Azure CLI commands to create multiple resources automatically.
+
+## 2. Objective
+To create multiple Azure Resource Groups automatically using:
+
+- Microsoft Azure
+- Azure CLI
+- PowerShell
+- CSV file (Excel data)
+
+Instead of creating each Resource Group manually, we store the details in a CSV file and use a PowerShell script to create them.
+
+## 3. Tools Used
+
+    Tool                       Purpose 
+------
+ Azure CLI          To communicate with Azure 
+ PowerShell         To write and execute scripts 
+ Excel              To prepare Resource Group details 
+ CSV                To store data in a structured format 
+ VS Code            To write and edit scripts 
+
+## 4. Project Folder Structure
+
+
+Day-7/
+│
+├── AzureCLI.md
+├── Create-rg.ps1
+├── Create-mul-rg.ps1
+└── resource-groups.csv
+
+
+## 5. Step 1: Create CSV File
+First, create an Excel sheet with the following columns:
+
+ ResourceGroupName      Location  Owner    Environment 
+------------
+ madhura-dev-rg     centralindia  madhura  development 
+ madhura-prod-rg    centralindia  madhura  production 
+ madhura-test-rg    centralindia  madhura  testing 
+
+Save the Excel file as:
+`resource-groups.csv`
+
+**Why CSV?**
+CSV stores data in rows and columns. PowerShell can easily import this data using `Import-Csv`.
+
+## 6. Step 2: Create PowerShell Script
+
+Create a file named:
+`Create-mul-rg.ps1`
+
+Write the following code:
+
+powershell
+# Day-07: Create Multiple Azure Resource Groups
+
+# CSV File Path
+$CsvPath = Join-Path $PSScriptRoot "resource-groups.csv"
+
+# Check Azure Login
+Write-Host "Checking Azure Login..."
+
+az account show --output none
+
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Please login to Azure first."
+    exit 1
+}
+
+# Import CSV Data
+$ResourceGroups = Import-Csv -Path $CsvPath
+
+# Create Multiple Resource Groups
+foreach ($RG in $ResourceGroups) {
+
+    Write-Host "Creating Resource Group: $($RG.ResourceGroupName)"
+
+    az group create `
+        --name $RG.ResourceGroupName `
+        --location $RG.Location `
+        --tags Owner=$RG.Owner Environment=$RG.Environment `
+        --output table
+
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "Successfully created: $($RG.ResourceGroupName)"
+    }
+    else {
+        Write-Host "Failed to create: $($RG.ResourceGroupName)"
+    }
+}
+
+Write-Host "Resource Group creation process completed."
+
+
+## 7. Understanding the PowerShell Script
+
+ Code                       Command  Explanation 
+------
+ `$CsvPath`             Stores the path of the CSV file. 
+ `$PSScriptRoot`        Gets the folder location where the script is saved. 
+ `Write-Host`           Displays a message in PowerShell. 
+ `az account show`      Checks the current Azure login. 
+ `$LASTEXITCODE`        Stores the exit code of the last external command. 
+ `if`                   Checks a condition. 
+ `Import-Csv`           Imports data from a CSV file. 
+ `$ResourceGroups`      Stores the imported CSV data. 
+ `foreach`              Repeats the commands for each CSV row. 
+ `$RG`                  Represents the current row of CSV data. 
+ `az group create`      Creates an Azure Resource Group. 
+ `--name`               Specifies the Resource Group name. 
+ `--location`           Specifies the Azure region. 
+ `--tags`               Adds tags to the Resource Group. 
+ `--output table`       Displays the output in table format. 
+ `exit 1`               Stops the script with an error exit code. 
+
+## 8. Step 3: Execute the Script
+First, open PowerShell in the Day-7 folder.
+
+Run:
+az login
+**Explanation:** Logs in to the Azure account.
+
+Check the current subscription:
+az account show --output table
+**Explanation:** Displays the currently selected Azure subscription.
+
+Execute the PowerShell script:
+.\Create-mul-rg.ps1
+**Explanation:** Runs the PowerShell script that creates multiple Resource Groups.
+
+## 9. Step 4: Verify Resource Groups
+
+To check all Resource Groups:
+az group list --output table
+
+To check details of a particular Resource Group:
+az group show --name madhura-dev-rg --output json
+
+To check the tags:
+az group show --name madhura-dev-rg --query tags --output json
+
+
+## 10. Expected Output
+Checking Azure Login...
+
+Creating Resource Group: madhura-dev-rg
+Successfully created: madhura-dev-rg
+
+Creating Resource Group: madhura-prod-rg
+Successfully created: madhura-prod-rg
+
+Creating Resource Group: madhura-test-rg
+Successfully created: madhura-test-rg
+
+Resource Group creation process completed.
+
+All three Resource Groups were successfully created in the `centralindia` region.
+
+## 11. Advantages of Using Scripts
+1. Saves time and effort.
+2. Reduces manual work.
+3. Creates multiple resources automatically.
+4. Reduces human errors.
+5. Makes resource creation repeatable.
+6. Helps in Infrastructure as Code (IaC) practices.
+
+## 12. What I Learned
+- How to create and use CSV files.
+- How to import CSV data into PowerShell.
+- How to use variables and foreach loops.
+- How to execute Azure CLI commands inside PowerShell.
+- How to automate multiple Azure Resource Group creations.
+- How to add Owner and Environment tags to Azure resources.
+- How to verify created Resource Groups using Azure CLI.
+
+
